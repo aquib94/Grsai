@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-slate-950 text-slate-100">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GreenSignal AI — Sign In & Field Responder Sign Up</title>
+  <meta name="description" content="Secure access portal for Bangladesh National Disaster Management field workers, upazila coordinators, and citizens.">
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col selection:bg-emerald-500 selection:text-white">
+
+  <!-- TOP BRAND NAVBAR -->
+  <header class="border-b border-slate-800 bg-slate-900/90 backdrop-blur-md sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <a href="/" class="flex items-center gap-3 group">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center shadow-lg shadow-emerald-500/20 group-hover:scale-105 transition">
+          <i class="fa-solid fa-satellite-dish text-white text-lg"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span class="font-extrabold text-base tracking-tight text-white">GreenSignal</span>
+            <span class="text-xs px-1.5 py-0.5 rounded font-mono font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">AI</span>
+          </div>
+          <p class="text-[10px] text-slate-400 font-medium">National Disaster Management & Response Network</p>
+        </div>
+      </a>
+
+      <div class="flex items-center gap-3">
+        <a href="/" class="text-xs font-semibold text-slate-300 hover:text-white px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 transition flex items-center gap-1.5">
+          <i class="fa-solid fa-file-contract text-emerald-400"></i>
+          <span>Project Overview</span>
+        </a>
+        <a href="/platform.html" class="text-xs font-semibold text-slate-300 hover:text-white px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 transition flex items-center gap-1.5">
+          <i class="fa-solid fa-gauge-high text-teal-400"></i>
+          <span>Live Tactical Platform</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-8 sm:py-12 flex flex-col justify-center">
+
+    <!-- CURRENT SESSION BANNER (if already authenticated) -->
+    <div id="activeSessionBanner" class="hidden mb-6 p-4 rounded-2xl bg-emerald-950/60 border border-emerald-500/40 text-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-lg">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-full bg-emerald-800 flex items-center justify-center text-emerald-200 font-bold text-sm">
+          <i class="fa-solid fa-user-check"></i>
+        </div>
+        <div>
+          <p class="text-white font-bold">Currently Signed In: <span id="currentUserName" class="text-emerald-300 font-semibold"></span> (<span id="currentUserRole" class="font-mono text-emerald-400"></span>)</p>
+          <p id="currentUserDetails" class="text-slate-400 text-[11px]"></p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="/platform.html" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold transition text-xs flex items-center gap-1.5">
+          <span>Go to Live Command</span>
+          <i class="fa-solid fa-arrow-right text-[10px]"></i>
+        </a>
+        <button onclick="handleLogout()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-rose-300 border border-slate-700 transition text-xs">
+          Sign Out
+        </button>
+      </div>
+    </div>
+
+    <!-- AUTH CARD -->
+    <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-10 shadow-2xl relative overflow-hidden">
+      <div class="absolute -right-20 -top-20 w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+      <!-- TAB SELECTOR (Sign In vs Sign Up) -->
+      <div class="flex items-center p-1.5 bg-slate-950/80 border border-slate-800 rounded-2xl max-w-md mx-auto mb-8">
+        <button id="tabSignupBtn" onclick="switchAuthTab('signup')" class="flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-md">
+          <i class="fa-solid fa-user-plus text-xs"></i>
+          <span>Create Account (Sign Up)</span>
+        </button>
+        <button id="tabSigninBtn" onclick="switchAuthTab('signin')" class="flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2 text-slate-400 hover:text-white">
+          <i class="fa-solid fa-arrow-right-to-bracket text-xs"></i>
+          <span>Sign In</span>
+        </button>
+      </div>
+
+      <!-- SUCCESS / ERROR NOTIFICATION BAR -->
+      <div id="authAlert" class="hidden mb-6 p-4 rounded-2xl text-xs transition flex items-start gap-3">
+        <i id="alertIcon" class="fa-solid fa-circle-info text-base mt-0.5"></i>
+        <div class="flex-1">
+          <p id="alertTitle" class="font-bold text-sm"></p>
+          <p id="alertMessage" class="mt-0.5 leading-relaxed text-xs"></p>
+          <div id="alertActionContainer" class="hidden mt-3 pt-3 border-t border-emerald-700/40 flex items-center gap-2"></div>
+        </div>
+      </div>
+
+      <!-- =========================================================================
+           FORM 1: SIGN UP (CREATE NEW ACCOUNT)
+           ========================================================================= -->
+      <form id="signupForm" onsubmit="handleSignup(event)" class="space-y-6">
+        <div class="border-b border-slate-800/80 pb-4">
+          <h2 class="text-xl font-extrabold text-white">Enroll in the National Disaster Network</h2>
+          <p class="text-xs text-slate-400 mt-1">Register for coordinated emergency disaster response, automated relief logistics, and sensor telemetry.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          
+          <!-- Full Name -->
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1.5" for="signupFullName">
+              Full Name <span class="text-rose-400">*</span>
+            </label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500">
+                <i class="fa-solid fa-user"></i>
+              </span>
+              <input type="text" id="signupFullName" required placeholder="e.g. Dr. Selim Ahmed" 
+                class="w-full pl-10 pr-4 py-2.5 bg-slate-950 border border-slate-800 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 rounded-xl text-xs text-white placeholder-slate-500 outline-none transition">
+            </div>
+          </div>
+
+          <!-- Username -->
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1.5" for="signupUsername">
+              Username <span class="text-rose-400">*</span>
+            </label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500">
+                <i class="fa-solid fa-at"></i>
+              </span>
+              <input type="text" id="signupUsername" required placeholder="e.g. selim_coordinator" 
+                class="w-full pl-10 pr-4 py-2.5 bg-slate-950 border border-slate-800 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 rounded-xl text-xs text-white placeholder-slate-500 outline-none transition font-mono">
+            </div>
+          </div>
+
+          <!-- Email Address -->
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1.5" for="signupEmail">
+              Email Address <span class="text-rose-400">*</span>
+            </label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500">
+                <i class="fa-solid fa-envelope"></i>
+              </span>
+              <input type="email" id="signupEmail" required placeholder="name@greensignal.gov.bd" 
+                class="w-full pl-10 pr-4 py-2.5 bg-slate-950 border border-slate-800 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 rounded-xl text-xs text-white placeholder-slate-500 outline-none transition">
+            </div>
+          </div>
+
+          <!-- Phone Number -->
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1.5" for="signupPhone">
+              Mobile Number (SMS Alerts)
+            </label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500">
+                <i class="fa-solid fa-phone"></i>
+              </span>
+              <input type="tel" id="signupPhone" placeholder="+880 1712-345678" 
+                class="w-full pl-10 pr-4 py-2.5 bg-slate-950 border border-slate-800 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 rounded-xl text-xs text-white placeholder-slate-500 outline-none transition">
+            </div>
+          </div>
+
+          <!-- Password -->
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1.5" for="signupPassword">
+              Password <span class="text-rose-400">*</span>
+            </label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500">
+                <i class="fa-solid fa-lock"></i>
+              </span>
+              <input type="password" id="signupPassword" required minlength="4" placeholder="Min. 4 characters" 
+                class="w-full pl-10 pr-10 py-2.5 bg-slate-950 border border-slate-800 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 rounded-xl text-xs text-white placeholder-slate-500 outline-none transition">
+              <button type="button" onclick="togglePasswordVisibility('signupPassword', this)" class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-500 hover:text-slate-300">
+                <i class="fa-solid fa-eye text-xs"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Confirm Password -->
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1.5" for="signupConfirmPassword">
+              Confirm Password <span class="text-rose-400">*</span>
+            </label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500">
+                <i class="fa-solid fa-shield-check"></i>
+              </span>
+              <input type="password" id="signupConfirmPassword" required minlength="4" placeholder="Re-enter password" 
+                class="w-full pl-10 pr-10 py-2.5 bg-slate-950 border border-slate-800 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 rounded-xl text-xs text-white placeholder-slate-500 outline-none transition">
+              <button type="button" onclick="togglePasswordVisibility('signupConfirmPassword', this)" class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-500 hover:text-slate-300">
+                <i class="fa-solid fa-eye text-xs"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Role Selector (Multi-Tier) -->
+        <div class="space-y-4">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <label class="block text-xs font-bold text-slate-300">
+                Select Operational Role <span class="text-rose-400">*</span>
+              </label>
+              <span id="roleBadgeIndicator" class="text-[10px] px-2.5 py-0.5 rounded-full font-bold bg-emerald-950/80 text-emerald-300 border border-emerald-700/50 flex items-center gap-1.5">
+                <i class="fa-solid fa-circle-check text-emerald-400 text-[10px]"></i>
+                <span>Selected: Upazila Coordinator</span>
+              </span>
+            </div>
+            
+            <!-- Category 1: Coordinator Tiers -->
+            <div class="mb-4">
+              <div class="flex items-center justify-between mb-2">
+                <p class="text-[11px] font-bold text-emerald-400 uppercase tracking-wider flex items-center gap-1.5">
+                  <i class="fa-solid fa-sitemap text-emerald-400"></i> Disaster Coordination Tiers (Multi-Level Command)
+                </p>
+                <span class="text-[10px] text-slate-400">Select hierarchy level</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" id="coordinatorRolesGrid">
+                
+                <!-- UPAZILA COORDINATOR -->
+                <label class="role-card cursor-pointer border-2 border-emerald-500 bg-emerald-950/40 rounded-2xl p-3.5 flex flex-col justify-between transition relative overflow-hidden group shadow-lg" data-role="COORDINATOR">
+                  <div class="flex items-start justify-between gap-2 mb-2">
+                    <div class="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center text-sm shadow">
+                      <i class="fa-solid fa-tower-broadcast"></i>
+                    </div>
+                    <input type="radio" name="signupRole" value="COORDINATOR" checked onchange="handleRoleRadioChange(this.value)" class="accent-emerald-500 text-emerald-500 focus:ring-emerald-500 mt-1">
+                  </div>
+                  <div>
+                    <div class="flex items-center gap-1.5">
+                      <span class="text-xs font-extrabold text-white">Upazila Coordinator</span>
+                    </div>
+                    <span class="inline-block text-[9px] px-1.5 py-0.5 rounded font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 my-1">Local Upazila Level</span>
+                    <p class="text-[11px] text-slate-400 leading-snug">Local shelter stock, field volunteer dispatch, and immediate BOQ requisition.</p>
+                  </div>
+                </label>
+
+                <!-- DISTRICT COORDINATOR -->
+                <label class="role-card cursor-pointer border border-slate-800 hover:border-teal-500/60 bg-slate-950/60 hover:bg-teal-950/30 rounded-2xl p-3.5 flex flex-col justify-between transition relative overflow-hidden group shadow" data-role="DISTRICT_COORDINATOR">
+                  <div class="flex items-start justify-between gap-2 mb-2">
+                    <div class="w-8 h-8 rounded-xl bg-teal-500/20 text-teal-400 border border-teal-500/30 flex items-center justify-center text-sm shadow">
+                      <i class="fa-solid fa-building-columns"></i>
+                    </div>
+                    <input type="radio" name="signupRole" value="DISTRICT_COORDINATOR" onchange="handleRoleRadioChange(this.value)" class="accent-emerald-500 text-emerald-500 focus:ring-emerald-500 mt-1">
+                  </div>
+                  <div>
+                    <div class="flex items-center gap-1.5">
+                      <span class="text-xs font-extrabold text-white">District Coordinator</span>
+                    </div>
+                    <span class="inline-block text-[9px] px-1.5 py-0.5 rounded font-mono font-bold bg-teal-500/20 text-teal-300 border border-teal-500/30 my-1">District Level (All Upazilas)</span>
+                    <p class="text-[11px] text-slate-400 leading-snug">District-wide oversight, cross-upazila supply rebalancing & relief allocations.</p>
+                  </div>
+                </label>
+
+                <!-- DIVISION COORDINATOR -->
+                <label class="role-card cursor-pointer border border-slate-800 hover:border-cyan-500/60 bg-slate-950/60 hover:bg-cyan-950/30 rounded-2xl p-3.5 flex flex-col justify-between transition relative overflow-hidden group shadow" data-role="DIVISION_COORDINATOR">
+                  <div class="flex items-start justify-between gap-2 mb-2">
+                    <div class="w-8 h-8 rounded-xl bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 flex items-center justify-center text-sm shadow">
+                      <i class="fa-solid fa-globe"></i>
+                    </div>
+                    <input type="radio" name="signupRole" value="DIVISION_COORDINATOR" onchange="handleRoleRadioChange(this.value)" class="accent-emerald-500 text-emerald-500 focus:ring-emerald-500 mt-1">
+                  </div>
+                  <div>
+                    <div class="flex items-center gap-1.5">
+                      <span class="text-xs font-extrabold text-white">Division Coordinator</span>
+                    </div>
+                    <span class="inline-block text-[9px] px-1.5 py-0.5 rounded font-mono font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 my-1">Division Level (All Districts)</span>
+                    <p class="text-[11px] text-slate-400 leading-snug">Inter-district logistics routing, regional relief corridors, and high-level escalations.</p>
+                  </div>
+                </label>
+
+                <!-- NATIONAL COORDINATOR -->
+                <label class="role-card cursor-pointer border border-slate-800 hover:border-indigo-500/60 bg-slate-950/60 hover:bg-indigo-950/30 rounded-2xl p-3.5 flex flex-col justify-between transition relative overflow-hidden group shadow" data-role="NATIONAL_COORDINATOR">
+                  <div class="flex items-start justify-between gap-2 mb-2">
+                    <div class="w-8 h-8 rounded-xl bg-indigo-500/20 text-indigo-400 border border-indigo-500/30 flex items-center justify-center text-sm shadow">
+                      <i class="fa-solid fa-flag"></i>
+                    </div>
+                    <input type="radio" name="signupRole" value="NATIONAL_COORDINATOR" onchange="handleRoleRadioChange(this.value)" class="accent-emerald-500 text-emerald-500 focus:ring-emerald-500 mt-1">
+                  </div>
+                  <div>
+                    <div class="flex items-center gap-1.5">
+                      <span class="text-xs font-extrabold text-white">National Coordinator</span>
+                    </div>
+                    <span class="inline-block text-[9px] px-1.5 py-0.5 rounded font-mono font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 my-1">National Command HQ</span>
+                    <p class="text-[11px] text-slate-400 leading-snug">Nationwide disaster command, multi-divisional strategy, budget & military/DDM sync.</p>
+                  </div>
+                </label>
+
+              </div>
+            </div>
+
+            <!-- Category 2: Field & Operational Roles -->
+            <div>
+              <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                <i class="fa-solid fa-users text-slate-400"></i> Field Operations, Planning & Citizen Access
+              </p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" id="operationalRolesGrid">
+                
+                <!-- WORKER -->
+                <label class="role-card cursor-pointer border border-slate-800 hover:border-slate-700 bg-slate-950/60 hover:bg-slate-950 rounded-2xl p-3 flex flex-col justify-between transition relative overflow-hidden group" data-role="WORKER">
+                  <div class="flex items-start justify-between gap-2 mb-2">
+                    <div class="w-8 h-8 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center justify-center text-sm">
+                      <i class="fa-solid fa-person-shelter"></i>
+                    </div>
+                    <input type="radio" name="signupRole" value="WORKER" onchange="handleRoleRadioChange(this.value)" class="accent-emerald-500 text-emerald-500 focus:ring-emerald-500 mt-1">
+                  </div>
+                  <div>
+                    <span class="text-xs font-bold text-white block">Field Responder</span>
+                    <span class="text-[9px] text-emerald-400 font-mono">Field Operations</span>
+                    <p class="text-[11px] text-slate-400 mt-0.5">Offline mobile app, QR relief scans, search & rescue teams.</p>
+                  </div>
+                </label>
+
+                <!-- PLANNER -->
+                <label class="role-card cursor-pointer border border-slate-800 hover:border-slate-700 bg-slate-950/60 hover:bg-slate-950 rounded-2xl p-3 flex flex-col justify-between transition relative overflow-hidden group" data-role="PLANNER">
+                  <div class="flex items-start justify-between gap-2 mb-2">
+                    <div class="w-8 h-8 rounded-xl bg-sky-500/10 text-sky-400 border border-sky-500/20 flex items-center justify-center text-sm">
+                      <i class="fa-solid fa-compass-drafting"></i>
+                    </div>
+                    <input type="radio" name="signupRole" value="PLANNER" onchange="handleRoleRadioChange(this.value)" class="accent-emerald-500 text-emerald-500 focus:ring-emerald-500 mt-1">
+                  </div>
+                  <div>
+                    <span class="text-xs font-bold text-white block">Disaster Planner</span>
+                    <span class="text-[9px] text-sky-400 font-mono">Supply Chain</span>
+                    <p class="text-[11px] text-slate-400 mt-0.5">Supply chain rebalancing, district stock planning & simulations.</p>
+                  </div>
+                </label>
+
+                <!-- CITIZEN -->
+                <label class="role-card cursor-pointer border border-slate-800 hover:border-slate-700 bg-slate-950/60 hover:bg-slate-950 rounded-2xl p-3 flex flex-col justify-between transition relative overflow-hidden group" data-role="CITIZEN">
+                  <div class="flex items-start justify-between gap-2 mb-2">
+                    <div class="w-8 h-8 rounded-xl bg-amber-500/10 text-amber-400 border border-amber-500/20 flex items-center justify-center text-sm">
+                      <i class="fa-solid fa-hand-holding-heart"></i>
+                    </div>
+                    <input type="radio" name="signupRole" value="CITIZEN" onchange="handleRoleRadioChange(this.value)" class="accent-emerald-500 text-emerald-500 focus:ring-emerald-500 mt-1">
+                  </div>
+                  <div>
+                    <span class="text-xs font-bold text-white block">Citizen / Volunteer</span>
+                    <span class="text-[9px] text-amber-400 font-mono">Community</span>
+                    <p class="text-[11px] text-slate-400 mt-0.5">Early warning alerts, emergency SOS, community shelter finder.</p>
+                  </div>
+                </label>
+
+                <!-- ADMIN -->
+                <label class="role-card cursor-pointer border border-slate-800 hover:border-slate-700 bg-slate-950/60 hover:bg-slate-950 rounded-2xl p-3 flex flex-col justify-between transition relative overflow-hidden group" data-role="ADMIN">
+                  <div class="flex items-start justify-between gap-2 mb-2">
+                    <div class="w-8 h-8 rounded-xl bg-purple-500/10 text-purple-400 border border-purple-500/20 flex items-center justify-center text-sm">
+                      <i class="fa-solid fa-shield-halved"></i>
+                    </div>
+                    <input type="radio" name="signupRole" value="ADMIN" onchange="handleRoleRadioChange(this.value)" class="accent-emerald-500 text-emerald-500 focus:ring-emerald-500 mt-1">
+                  </div>
+                  <div>
+                    <span class="text-xs font-bold text-white block">System Admin</span>
+                    <span class="text-[9px] text-purple-400 font-mono">System Control</span>
+                    <p class="text-[11px] text-slate-400 mt-0.5">National sensor calibration, audit logs, node configuration.</p>
+                  </div>
+                </label>
+
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Location & Organization -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          
+          <!-- Assigned Administrative Node / Jurisdiction -->
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1.5" for="signupDistrictNodeId" id="signupDistrictNodeLabel">
+              Assigned Upazila / Operational Center <span class="text-rose-400">*</span>
+            </label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-emerald-400" id="signupDistrictNodeIcon">
+                <i class="fa-solid fa-tower-broadcast"></i>
+              </span>
+              <select id="signupDistrictNodeId" class="w-full pl-10 pr-4 py-2.5 bg-slate-950 border border-slate-800 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 rounded-xl text-xs text-white outline-none transition">
+                <option value="">-- Loading jurisdictions... --</option>
+              </select>
+            </div>
+            <p id="signupDistrictNodeHelp" class="text-[10px] text-slate-500 mt-1">
+              Select your local Upazila disaster jurisdiction or shelter headquarters.
+            </p>
+          </div>
+
+          <!-- Organization / Agency -->
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1.5" for="signupOrganization">
+              Organization / Government Agency
+            </label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500">
+                <i class="fa-solid fa-building-flag"></i>
+              </span>
+              <input type="text" id="signupOrganization" placeholder="e.g. Upazila Disaster Management Committee (UzDMC)" 
+                class="w-full pl-10 pr-4 py-2.5 bg-slate-950 border border-slate-800 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 rounded-xl text-xs text-white placeholder-slate-500 outline-none transition">
+            </div>
+            <p id="signupOrganizationHelp" class="text-[10px] text-slate-500 mt-1">
+              MoDMR, CPP, Fire Service, Red Crescent, BDRCS, or DDM.
+            </p>
+          </div>
+        </div>
+
+        <!-- Submit Button -->
+        <div class="pt-2">
+          <button type="submit" id="signupSubmitBtn" class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 hover:from-emerald-500 hover:to-teal-500 text-white font-extrabold text-sm shadow-xl shadow-emerald-700/30 transition transform hover:-translate-y-0.5 flex items-center justify-center gap-2">
+            <i class="fa-solid fa-user-check"></i>
+            <span>Register & Initialize Live Access</span>
+          </button>
+        </div>
+      </form>
+
+      <!-- =========================================================================
+           FORM 2: SIGN IN (EXISTING ACCOUNTS)
+           ========================================================================= -->
+      <form id="signinForm" onsubmit="handleSignin(event)" class="space-y-6 hidden">
+        <div class="border-b border-slate-800/80 pb-4">
+          <h2 class="text-xl font-extrabold text-white">Sign In to GreenSignal AI</h2>
+          <p class="text-xs text-slate-400 mt-1">Access the National Disaster Response Command Suite with your credentials.</p>
+        </div>
+
+        <div class="space-y-4">
+          <!-- Username or Email -->
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1.5" for="signinUsername">
+              Username or Email <span class="text-rose-400">*</span>
+            </label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500">
+                <i class="fa-solid fa-user"></i>
+              </span>
+              <input type="text" id="signinUsername" required placeholder="Username or email" 
+                class="w-full pl-10 pr-4 py-2.5 bg-slate-950 border border-slate-800 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 rounded-xl text-xs text-white placeholder-slate-500 outline-none transition">
+            </div>
+          </div>
+
+          <!-- Password -->
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1.5" for="signinPassword">
+              Password <span class="text-rose-400">*</span>
+            </label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500">
+                <i class="fa-solid fa-lock"></i>
+              </span>
+              <input type="password" id="signinPassword" required placeholder="Enter password" 
+                class="w-full pl-10 pr-10 py-2.5 bg-slate-950 border border-slate-800 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 rounded-xl text-xs text-white placeholder-slate-500 outline-none transition">
+              <button type="button" onclick="togglePasswordVisibility('signinPassword', this)" class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-500 hover:text-slate-300">
+                <i class="fa-solid fa-eye text-xs"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Submit Button -->
+        <div class="pt-2">
+          <button type="submit" id="signinSubmitBtn" class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 hover:from-emerald-500 hover:to-teal-500 text-white font-extrabold text-sm shadow-xl shadow-emerald-700/30 transition transform hover:-translate-y-0.5 flex items-center justify-center gap-2">
+            <i class="fa-solid fa-right-to-bracket"></i>
+            <span>Sign In to Platform</span>
+          </button>
+        </div>
+
+        <!-- Quick Demo Accounts Presets -->
+        <div class="pt-4 border-t border-slate-800">
+          <p class="text-xs font-bold text-slate-400 mb-2">⚡ Quick Test Profiles (One-Click Sign In):</p>
+          <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
+            <button type="button" onclick="quickFillCredentials('adamdighi_coordinator', 'password')" class="p-2 rounded-xl bg-slate-950 hover:bg-emerald-950/60 border border-slate-800 hover:border-emerald-500/40 text-left transition text-xs group">
+              <span class="font-bold text-emerald-400 block truncate group-hover:text-emerald-300">🛡️ Upazila Coord</span>
+              <span class="text-[9px] text-slate-400 font-mono block truncate">adamdighi_coord</span>
+            </button>
+            <button type="button" onclick="quickFillCredentials('Bogura Coordinator', 'password')" class="p-2 rounded-xl bg-slate-950 hover:bg-teal-950/60 border border-slate-800 hover:border-teal-500/40 text-left transition text-xs group">
+              <span class="font-bold text-teal-400 block truncate group-hover:text-teal-300">🏛️ District Coord</span>
+              <span class="text-[9px] text-slate-400 font-mono block truncate">Bogura Coord</span>
+            </button>
+            <button type="button" onclick="quickFillCredentials('Rajshahi Coordinator', 'password')" class="p-2 rounded-xl bg-slate-950 hover:bg-cyan-950/60 border border-slate-800 hover:border-cyan-500/40 text-left transition text-xs group">
+              <span class="font-bold text-cyan-400 block truncate group-hover:text-cyan-300">🌐 Division Coord</span>
+              <span class="text-[9px] text-slate-400 font-mono block truncate">Rajshahi Coord</span>
+            </button>
+            <button type="button" onclick="quickFillCredentials('Admin', 'password')" class="p-2 rounded-xl bg-slate-950 hover:bg-indigo-950/60 border border-slate-800 hover:border-indigo-500/40 text-left transition text-xs group">
+              <span class="font-bold text-indigo-400 block truncate group-hover:text-indigo-300">🚩 National Coord</span>
+              <span class="text-[9px] text-slate-400 font-mono block truncate">Admin (National)</span>
+            </button>
+            <button type="button" onclick="quickFillCredentials('adamdighi_worker', 'password')" class="p-2 rounded-xl bg-slate-950 hover:bg-teal-950/60 border border-slate-800 hover:border-teal-500/40 text-left transition text-xs group">
+              <span class="font-bold text-teal-400 block truncate group-hover:text-teal-300">🚑 Responder</span>
+              <span class="text-[9px] text-slate-400 font-mono block truncate">adamdighi_worker</span>
+            </button>
+            <button type="button" onclick="quickFillCredentials('adamdighi_planner', 'password')" class="p-2 rounded-xl bg-slate-950 hover:bg-sky-950/60 border border-slate-800 hover:border-sky-500/40 text-left transition text-xs group">
+              <span class="font-bold text-sky-400 block truncate group-hover:text-sky-300">📊 Planner</span>
+              <span class="text-[9px] text-slate-400 font-mono block truncate">adamdighi_planner</span>
+            </button>
+            <button type="button" onclick="quickFillCredentials('adamdighi_citizen', 'password')" class="p-2 rounded-xl bg-slate-950 hover:bg-amber-950/60 border border-slate-800 hover:border-amber-500/40 text-left transition text-xs group">
+              <span class="font-bold text-amber-400 block truncate group-hover:text-amber-300">👥 Citizen</span>
+              <span class="text-[9px] text-slate-400 font-mono block truncate">adamdighi_citizen</span>
+            </button>
+          </div>
+        </div>
+      </form>
+
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="border-t border-slate-800/80 bg-slate-950 py-6 text-center text-xs text-slate-500">
+    <div class="max-w-7xl mx-auto px-4 space-y-1">
+      <p>GreenSignal AI — National Automated Disaster Response, Early Warning & Resource Allocation Infrastructure</p>
+      <p>Ministry of Disaster Management and Relief (MoDMR) • Government of the People's Republic of Bangladesh</p>
+    </div>
+  </footer>
+
+  <!-- AUTH LOGIC JAVASCRIPT -->
+  <script>
+    let cachedLocations = null;
+
+    // 1. Check existing session on load
+    document.addEventListener('DOMContentLoaded', () => {
+      checkActiveSession();
+      loadLocations();
+
+      // Check URL query for tab selection (?tab=signin or ?tab=signup)
+      const urlParams = new URLSearchParams(window.location.search);
+      if (urlParams.get('tab') === 'signin') {
+        switchAuthTab('signin');
+      } else {
+        switchAuthTab('signup');
+      }
+
+      // Check if a role was requested via URL e.g. ?role=district_coordinator
+      const requestedRole = urlParams.get('role');
+      if (requestedRole) {
+        const cleanReqRole = requestedRole.toUpperCase();
+        const radio = document.querySelector(`input[name="signupRole"][value="${cleanReqRole}"]`);
+        if (radio) {
+          radio.checked = true;
+          handleRoleRadioChange(cleanReqRole);
+        }
+      }
+    });
+
+    function switchAuthTab(tab) {
+      const signupForm = document.getElementById('signupForm');
+      const signinForm = document.getElementById('signinForm');
+      const tabSignupBtn = document.getElementById('tabSignupBtn');
+      const tabSigninBtn = document.getElementById('tabSigninBtn');
+      hideAlert();
+
+      if (tab === 'signup') {
+        signupForm.classList.remove('hidden');
+        signinForm.classList.add('hidden');
+        tabSignupBtn.className = 'flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-md';
+        tabSigninBtn.className = 'flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2 text-slate-400 hover:text-white';
+      } else {
+        signupForm.classList.add('hidden');
+        signinForm.classList.remove('hidden');
+        tabSigninBtn.className = 'flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-md';
+        tabSignupBtn.className = 'flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2 text-slate-400 hover:text-white';
+      }
+    }
+
+    function togglePasswordVisibility(fieldId, btn) {
+      const field = document.getElementById(fieldId);
+      const icon = btn.querySelector('i');
+      if (field.type === 'password') {
+        field.type = 'text';
+        icon.className = 'fa-solid fa-eye-slash text-xs text-emerald-400';
+      } else {
+        field.type = 'password';
+        icon.className = 'fa-solid fa-eye text-xs text-slate-500';
+      }
+    }
+
+    function quickFillCredentials(username, password) {
+      document.getElementById('signinUsername').value = username;
+      document.getElementById('signinPassword').value = password;
+      handleSignin(new Event('submit'));
+    }
+
+    // Role Selection Change Handler
+    function handleRoleRadioChange(selectedRole) {
+      updateRoleCardStyles(selectedRole);
+      updateJurisdictionForRole(selectedRole);
+    }
+
+    function updateRoleCardStyles(selectedRole) {
+      const cards = document.querySelectorAll('.role-card');
+      const badgeIndicator = document.getElementById('roleBadgeIndicator');
+
+      const roleDisplayNames = {
+        'COORDINATOR': 'Upazila Coordinator',
+        'DISTRICT_COORDINATOR': 'District Coordinator',
+        'DIVISION_COORDINATOR': 'Division Coordinator',
+        'NATIONAL_COORDINATOR': 'National Coordinator',
+        'WORKER': 'Field Responder',
+        'PLANNER': 'Disaster Planner',
+        'CITIZEN': 'Citizen / Volunteer',
+        'ADMIN': 'System Administrator'
+      };
+
+      const roleThemes = {
+        'COORDINATOR': { border: 'border-emerald-500', bg: 'bg-emerald-950/40', text: 'text-emerald-300' },
+        'DISTRICT_COORDINATOR': { border: 'border-teal-500', bg: 'bg-teal-950/40', text: 'text-teal-300' },
+        'DIVISION_COORDINATOR': { border: 'border-cyan-500', bg: 'bg-cyan-950/40', text: 'text-cyan-300' },
+        'NATIONAL_COORDINATOR': { border: 'border-indigo-500', bg: 'bg-indigo-950/40', text: 'text-indigo-300' },
+        'WORKER': { border: 'border-emerald-500', bg: 'bg-emerald-950/40', text: 'text-emerald-300' },
+        'PLANNER': { border: 'border-sky-500', bg: 'bg-sky-950/40', text: 'text-sky-300' },
+        'CITIZEN': { border: 'border-amber-500', bg: 'bg-amber-950/40', text: 'text-amber-300' },
+        'ADMIN': { border: 'border-purple-500', bg: 'bg-purple-950/40', text: 'text-purple-300' }
+      };
+
+      const currentTheme = roleThemes[selectedRole] || roleThemes['COORDINATOR'];
+
+      cards.forEach(card => {
+        const cardRole = card.getAttribute('data-role');
+        if (cardRole === selectedRole) {
+          card.className = `role-card cursor-pointer border-2 ${currentTheme.border} ${currentTheme.bg} rounded-2xl p-3.5 flex flex-col justify-between transition relative overflow-hidden group shadow-lg`;
+        } else {
+          card.className = `role-card cursor-pointer border border-slate-800 hover:border-slate-700 bg-slate-950/60 hover:bg-slate-950 rounded-2xl p-3.5 flex flex-col justify-between transition relative overflow-hidden group shadow`;
+        }
+      });
+
+      if (badgeIndicator) {
+        badgeIndicator.className = `text-[10px] px-2.5 py-0.5 rounded-full font-bold bg-slate-900 border border-slate-700 ${currentTheme.text} flex items-center gap-1.5`;
+        badgeIndicator.innerHTML = `<i class="fa-solid fa-circle-check ${currentTheme.text} text-[10px]"></i><span>Selected: ${roleDisplayNames[selectedRole] || selectedRole}</span>`;
+      }
+    }
+
+    // 2. Load Administrative locations & update UI based on selected role
+    async function loadLocations() {
+      try {
+        const res = await fetch('/api/locations');
+        if (!res.ok) return;
+        cachedLocations = await res.json();
+
+        // Update jurisdiction selector based on currently checked role
+        const checkedRole = document.querySelector('input[name="signupRole"]:checked')?.value || 'COORDINATOR';
+        updateRoleCardStyles(checkedRole);
+        updateJurisdictionForRole(checkedRole);
+      } catch (e) {
+        console.warn('Locations load note:', e);
+      }
+    }
+
+    function updateJurisdictionForRole(role) {
+      const select = document.getElementById('signupDistrictNodeId');
+      const label = document.getElementById('signupDistrictNodeLabel');
+      const icon = document.getElementById('signupDistrictNodeIcon');
+      const help = document.getElementById('signupDistrictNodeHelp');
+      const orgInput = document.getElementById('signupOrganization');
+
+      if (!select) return;
+
+      select.innerHTML = '';
+
+      if (!cachedLocations) {
+        select.innerHTML = '<option value="">-- Loading jurisdictions from network... --</option>';
+        return;
+      }
+
+      const { national, divisions, districts, upazilas } = cachedLocations;
+
+      if (role === 'NATIONAL_COORDINATOR') {
+        label.innerHTML = 'National Command Jurisdiction <span class="text-indigo-400">*</span>';
+        icon.className = 'absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-indigo-400';
+        icon.innerHTML = '<i class="fa-solid fa-flag"></i>';
+        help.textContent = 'Directly assigned to Bangladesh National Command HQ (Dhaka) overseeing all 8 Divisions and 64 Districts.';
+        
+        const nationalId = national?.id || 'node-bd-national-hq';
+        const nationalName = national?.name || 'Bangladesh National Command (Dhaka HQ)';
+        const nationalCode = national?.code || 'BD-HQ';
+        select.innerHTML = `<option value="${nationalId}" selected>🇧🇩 ${nationalName} (${nationalCode})</option>`;
+
+        if (!orgInput.value || orgInput.value.includes('Committee') || orgInput.value.includes('General')) {
+          orgInput.value = 'National Disaster Response Coordination Centre (NDRCC)';
+        }
+      } else if (role === 'DIVISION_COORDINATOR') {
+        label.innerHTML = 'Assigned Division Jurisdiction <span class="text-rose-400">*</span>';
+        icon.className = 'absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-cyan-400';
+        icon.innerHTML = '<i class="fa-solid fa-globe"></i>';
+        help.textContent = 'Select the administrative division you will coordinate (overseeing all districts and relief operations within this division).';
+
+        const defaultOpt = document.createElement('option');
+        defaultOpt.value = '';
+        defaultOpt.textContent = '-- Select Administrative Division (8 Divisions) --';
+        select.appendChild(defaultOpt);
+
+        if (divisions && divisions.length > 0) {
+          divisions.forEach(d => {
+            const opt = document.createElement('option');
+            opt.value = d.id;
+            opt.textContent = `🌐 ${d.name} (${d.code || 'DIV'})`;
+            select.appendChild(opt);
+          });
+        }
+
+        if (!orgInput.value || orgInput.value.includes('Committee') || orgInput.value.includes('General')) {
+          orgInput.value = 'Divisional Disaster Relief & Management Commission';
+        }
+      } else if (role === 'DISTRICT_COORDINATOR') {
+        label.innerHTML = 'Assigned District Jurisdiction <span class="text-rose-400">*</span>';
+        icon.className = 'absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-teal-400';
+        icon.innerHTML = '<i class="fa-solid fa-building-columns"></i>';
+        help.textContent = 'Select the district you will coordinate and oversee (managing all relief shelters across upazilas in this district).';
+
+        const defaultOpt = document.createElement('option');
+        defaultOpt.value = '';
+        defaultOpt.textContent = '-- Select District Jurisdiction (64 Districts) --';
+        select.appendChild(defaultOpt);
+
+        if (districts && districts.length > 0) {
+          districts.forEach(d => {
+            const opt = document.createElement('option');
+            opt.value = d.id;
+            const parentInfo = d.parentName ? ` • ${d.parentName}` : '';
+            opt.textContent = `🏛️ ${d.name} (${d.code || 'DIST'}${parentInfo})`;
+            select.appendChild(opt);
+          });
+        }
+
+        if (!orgInput.value || orgInput.value.includes('Commission') || orgInput.value.includes('General')) {
+          orgInput.value = 'District Disaster Management Committee (DDMC)';
+        }
+      } else if (role === 'COORDINATOR') {
+        // Upazila Coordinator
+        label.innerHTML = 'Assigned Upazila / Operational Center <span class="text-rose-400">*</span>';
+        icon.className = 'absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-emerald-400';
+        icon.innerHTML = '<i class="fa-solid fa-tower-broadcast"></i>';
+        help.textContent = 'Select your local Upazila disaster jurisdiction or primary relief shelter headquarters.';
+
+        const defaultOpt = document.createElement('option');
+        defaultOpt.value = '';
+        defaultOpt.textContent = '-- Select Upazila Jurisdiction (Local Operations) --';
+        select.appendChild(defaultOpt);
+
+        if (upazilas && upazilas.length > 0) {
+          upazilas.forEach(u => {
+            const opt = document.createElement('option');
+            opt.value = u.id;
+            const parentInfo = u.parentName ? ` (${u.parentName})` : '';
+            opt.textContent = `${u.name}${parentInfo}`;
+            select.appendChild(opt);
+          });
+        }
+
+        if (!orgInput.value || orgInput.value.includes('Commission')) {
+          orgInput.value = 'Upazila Disaster Management Committee (UzDMC)';
+        }
+      } else if (role === 'WORKER') {
+        label.innerHTML = 'Assigned Field Station / Upazila <span class="text-rose-400">*</span>';
+        icon.className = 'absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-emerald-400';
+        icon.innerHTML = '<i class="fa-solid fa-person-shelter"></i>';
+        help.textContent = 'Select the upazila field station or shelter where your response team is stationed.';
+
+        const defaultOpt = document.createElement('option');
+        defaultOpt.value = '';
+        defaultOpt.textContent = '-- Select Upazila Field Station --';
+        select.appendChild(defaultOpt);
+
+        if (upazilas && upazilas.length > 0) {
+          upazilas.forEach(u => {
+            const opt = document.createElement('option');
+            opt.value = u.id;
+            const parentInfo = u.parentName ? ` (${u.parentName})` : '';
+            opt.textContent = `${u.name}${parentInfo}`;
+            select.appendChild(opt);
+          });
+        }
+
+        if (!orgInput.value || orgInput.value.includes('Committee') || orgInput.value.includes('Commission')) {
+          orgInput.value = 'Cyclone Preparedness Programme (CPP) / Red Crescent';
+        }
+      } else if (role === 'PLANNER') {
+        label.innerHTML = 'Planning Jurisdiction (District or Division) <span class="text-rose-400">*</span>';
+        icon.className = 'absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-sky-400';
+        icon.innerHTML = '<i class="fa-solid fa-compass-drafting"></i>';
+        help.textContent = 'Select the district or division hub for simulation and resource pre-positioning models.';
+
+        const defaultOpt = document.createElement('option');
+        defaultOpt.value = '';
+        defaultOpt.textContent = '-- Select District or Division Planning Hub --';
+        select.appendChild(defaultOpt);
+
+        // Include divisions first
+        if (divisions && divisions.length > 0) {
+          divisions.forEach(d => {
+            const opt = document.createElement('option');
+            opt.value = d.id;
+            opt.textContent = `🌐 ${d.name} (Divisional Planning Hub)`;
+            select.appendChild(opt);
+          });
+        }
+
+        // Include districts
+        if (districts && districts.length > 0) {
+          districts.forEach(d => {
+            const opt = document.createElement('option');
+            opt.value = d.id;
+            const parentInfo = d.parentName ? ` • ${d.parentName}` : '';
+            opt.textContent = `🏛️ ${d.name} (District Office${parentInfo})`;
+            select.appendChild(opt);
+          });
+        }
+
+        if (!orgInput.value || orgInput.value.includes('Committee')) {
+          orgInput.value = 'Disaster Management & Planning Commission';
+        }
+      } else if (role === 'ADMIN') {
+        label.innerHTML = 'Administrative Command Jurisdiction';
+        icon.className = 'absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-purple-400';
+        icon.innerHTML = '<i class="fa-solid fa-shield-halved"></i>';
+        help.textContent = 'System Administrators hold root access across the national disaster network.';
+
+        const nationalId = national?.id || 'node-bd-national-hq';
+        const nationalName = national?.name || 'Bangladesh National Command (Dhaka HQ)';
+        select.innerHTML = `<option value="${nationalId}" selected>🇧🇩 ${nationalName}</option>`;
+
+        if (!orgInput.value || orgInput.value.includes('Committee') || orgInput.value.includes('General')) {
+          orgInput.value = 'Ministry of Disaster Management and Relief (MoDMR)';
+        }
+      } else {
+        // Citizen / Volunteer
+        label.innerHTML = 'Local Residential Area / Upazila';
+        icon.className = 'absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-amber-400';
+        icon.innerHTML = '<i class="fa-solid fa-hand-holding-heart"></i>';
+        help.textContent = 'Select your local area to receive emergency sirens, localized flood warnings, and shelter directions.';
+
+        const defaultOpt = document.createElement('option');
+        defaultOpt.value = '';
+        defaultOpt.textContent = '-- General Citizen Network (or choose local Upazila) --';
+        select.appendChild(defaultOpt);
+
+        if (upazilas && upazilas.length > 0) {
+          upazilas.forEach(u => {
+            const opt = document.createElement('option');
+            opt.value = u.id;
+            const parentInfo = u.parentName ? ` (${u.parentName})` : '';
+            opt.textContent = `${u.name}${parentInfo}`;
+            select.appendChild(opt);
+          });
+        }
+
+        if (!orgInput.value || orgInput.value.includes('Commission') || orgInput.value.includes('UzDMC')) {
+          orgInput.value = 'General Public / Community Volunteer';
+        }
+      }
+    }
+
+    // 3. Handle User Sign Up
+    async function handleSignup(e) {
+      e.preventDefault();
+      hideAlert();
+
+      const fullName = document.getElementById('signupFullName').value.trim();
+      const username = document.getElementById('signupUsername').value.trim();
+      const email = document.getElementById('signupEmail').value.trim();
+      const phone = document.getElementById('signupPhone').value.trim();
+      const password = document.getElementById('signupPassword').value;
+      const confirmPassword = document.getElementById('signupConfirmPassword').value;
+      const role = document.querySelector('input[name="signupRole"]:checked')?.value || 'CITIZEN';
+      const districtNodeId = document.getElementById('signupDistrictNodeId').value || null;
+      const organization = document.getElementById('signupOrganization').value.trim() || null;
+
+      if (password !== confirmPassword) {
+        showAlert('error', 'Passwords Do Not Match', 'Please ensure both password fields match.');
+        return;
+      }
+
+      // Check required jurisdiction for coordinator roles
+      if (['DISTRICT_COORDINATOR', 'DIVISION_COORDINATOR', 'COORDINATOR'].includes(role) && !districtNodeId) {
+        const tierName = role === 'DISTRICT_COORDINATOR' ? 'District' : role === 'DIVISION_COORDINATOR' ? 'Division' : 'Upazila';
+        showAlert('error', 'Jurisdiction Required', `Please select your assigned ${tierName} jurisdiction from the dropdown.`);
+        document.getElementById('signupDistrictNodeId').focus();
+        return;
+      }
+
+      const submitBtn = document.getElementById('signupSubmitBtn');
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i><span>Creating Account...</span>';
+
+      try {
+        const response = await fetch('/api/auth/signup', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            fullName,
+            username,
+            email,
+            phone,
+            password,
+            role,
+            districtNodeId,
+            organization
+          })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(result.message || 'Failed to create account');
+        }
+
+        // Store authentication token and user profile in all keys for platform synchronization
+        if (result.token && result.user) {
+          localStorage.setItem('user', JSON.stringify(result.user));
+          localStorage.setItem('token', result.token);
+          localStorage.setItem('greensignal_user', JSON.stringify(result.user));
+          localStorage.setItem('greensignal_auth_user', JSON.stringify(result.user));
+          localStorage.setItem('greensignal_token', result.token);
+        }
+
+        // Auto-fill signin tab with registered username
+        const signinInput = document.getElementById('signinUsername');
+        if (signinInput && result.user) {
+          signinInput.value = result.user.username || result.user.email;
+        }
+
+        const roleTitle = result.user.roleTitle || result.user.role;
+
+        // Display rich success message
+        showAlert('success', 'Registration Successful!', `Welcome to GreenSignal AI, ${result.user.fullName}. Your account has been registered as ${roleTitle}. You are signed in and ready to launch the tactical command platform.`, [
+          { text: 'Launch Live Tactical Platform', href: '/platform.html', primary: true },
+          { text: 'Open Resource Planner', href: '/district-planner.html', primary: false },
+          { text: 'Return to Project Overview', href: '/', primary: false }
+        ]);
+
+        checkActiveSession();
+      } catch (err) {
+        showAlert('error', 'Registration Error', err.message);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<i class="fa-solid fa-user-check"></i><span>Register & Initialize Live Access</span>';
+      }
+    }
+
+    // 4. Handle User Sign In
+    async function handleSignin(e) {
+      if (e) e.preventDefault();
+      hideAlert();
+
+      const username = document.getElementById('signinUsername').value.trim();
+      const password = document.getElementById('signinPassword').value;
+
+      if (!username || !password) {
+        showAlert('error', 'Missing Information', 'Please enter both username/email and password.');
+        return;
+      }
+
+      const submitBtn = document.getElementById('signinSubmitBtn');
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i><span>Authenticating...</span>';
+
+      try {
+        const response = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(result.message || 'Invalid username or password');
+        }
+
+        if (result.token && result.user) {
+          localStorage.setItem('user', JSON.stringify(result.user));
+          localStorage.setItem('token', result.token);
+          localStorage.setItem('greensignal_user', JSON.stringify(result.user));
+          localStorage.setItem('greensignal_auth_user', JSON.stringify(result.user));
+          localStorage.setItem('greensignal_token', result.token);
+        }
+
+        const roleTitle = result.user.roleTitle || result.user.role;
+
+        showAlert('success', 'Signed In Successfully!', `Welcome back, ${result.user.fullName || result.user.username} (${roleTitle}). Redirecting to platform...`, [
+          { text: 'Launch Live Tactical Platform', href: '/platform.html', primary: true },
+          { text: 'Return to Project Overview', href: '/', primary: false }
+        ]);
+
+        checkActiveSession();
+
+        // Smooth redirect to platform
+        setTimeout(() => {
+          window.location.href = '/platform.html';
+        }, 1200);
+      } catch (err) {
+        showAlert('error', 'Sign In Failed', err.message);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i><span>Sign In to Platform</span>';
+      }
+    }
+
+    function checkActiveSession() {
+      const userStr = localStorage.getItem('user') || localStorage.getItem('greensignal_user') || localStorage.getItem('greensignal_auth_user');
+      const banner = document.getElementById('activeSessionBanner');
+      if (userStr) {
+        try {
+          const user = JSON.parse(userStr);
+          document.getElementById('currentUserName').textContent = user.fullName || user.username;
+          document.getElementById('currentUserRole').textContent = user.roleTitle || user.role || 'USER';
+          document.getElementById('currentUserDetails').textContent = `Email: ${user.email || 'N/A'} • Org: ${user.organization || 'General Public'}`;
+          banner.classList.remove('hidden');
+        } catch (e) {
+          banner.classList.add('hidden');
+        }
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    function handleLogout() {
+      localStorage.removeItem('user');
+      localStorage.removeItem('token');
+      localStorage.removeItem('greensignal_token');
+      localStorage.removeItem('greensignal_user');
+      localStorage.removeItem('greensignal_auth_user');
+      checkActiveSession();
+      showAlert('info', 'Logged Out', 'You have been signed out successfully.');
+    }
+
+    function showAlert(type, title, message, actions = []) {
+      const alertBox = document.getElementById('authAlert');
+      const alertIcon = document.getElementById('alertIcon');
+      const alertTitle = document.getElementById('alertTitle');
+      const alertMessage = document.getElementById('alertMessage');
+      const alertActionContainer = document.getElementById('alertActionContainer');
+
+      alertTitle.textContent = title;
+      alertMessage.textContent = message;
+
+      if (type === 'success') {
+        alertBox.className = 'mb-6 p-4 rounded-2xl text-xs bg-emerald-950/80 border border-emerald-500/50 text-emerald-200 flex items-start gap-3 shadow-lg animate-fade-in';
+        alertIcon.className = 'fa-solid fa-circle-check text-emerald-400 text-lg mt-0.5';
+      } else if (type === 'error') {
+        alertBox.className = 'mb-6 p-4 rounded-2xl text-xs bg-rose-950/80 border border-rose-500/50 text-rose-200 flex items-start gap-3 shadow-lg';
+        alertIcon.className = 'fa-solid fa-triangle-exclamation text-rose-400 text-lg mt-0.5';
+      } else {
+        alertBox.className = 'mb-6 p-4 rounded-2xl text-xs bg-indigo-950/80 border border-indigo-500/50 text-indigo-200 flex items-start gap-3 shadow-lg';
+        alertIcon.className = 'fa-solid fa-circle-info text-indigo-400 text-lg mt-0.5';
+      }
+
+      if (actions && actions.length > 0) {
+        alertActionContainer.innerHTML = '';
+        actions.forEach(a => {
+          const btn = document.createElement('a');
+          btn.href = a.href;
+          btn.textContent = a.text;
+          btn.className = a.primary 
+            ? 'px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow transition'
+            : 'px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs transition';
+          alertActionContainer.appendChild(btn);
+        });
+        alertActionContainer.classList.remove('hidden');
+      } else {
+        alertActionContainer.classList.add('hidden');
+      }
+
+      alertBox.classList.remove('hidden');
+    }
+
+    function hideAlert() {
+      document.getElementById('authAlert').classList.add('hidden');
+    }
+  </script>
+
+</body>
+</html>
